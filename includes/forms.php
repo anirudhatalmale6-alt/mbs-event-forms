@@ -54,6 +54,13 @@ function mbs_ef_defaults() {
 
         'comments_on'     => 1,
         'comments_q'      => 'Anything you would like to tell us?',
+        // Two more optional questions, off until switched on. type: line (one line) | para (paragraph box)
+        'q2_on'           => 0,
+        'q2_q'            => 'How did you hear about us?',
+        'q2_type'         => 'line',
+        'q3_on'           => 0,
+        'q3_q'            => 'Would you like to hear about future events?',
+        'q3_type'         => 'line',
 
         'photo_on'        => 1,
         'photo_title'     => 'Photo authorization',
@@ -170,7 +177,10 @@ function mbs_ef_sanitize_form($in, $old = array()) {
     foreach (array('c_page','c_card','c_heading','c_sub','c_text','c_accent','c_button','c_button_text','c_link') as $c) {
         $f[$c] = mbs_ef_clean_hex(isset($in[$c]) ? wp_unslash($in[$c]) : $f[$c], $d[$c]);
     }
-    foreach (array('event_name','lbl_first','lbl_last','lbl_email','comments_q','photo_title','photo_label','button','gallery_button','thanks_heading','email_subject') as $k) {
+    foreach (array('q2_type','q3_type') as $k) {
+        $f[$k] = (isset($in[$k]) && $in[$k] === 'para') ? 'para' : (isset($in[$k]) ? 'line' : $f[$k]);
+    }
+    foreach (array('event_name','lbl_first','lbl_last','lbl_email','comments_q','q2_q','q3_q','photo_title','photo_label','button','gallery_button','thanks_heading','email_subject') as $k) {
         $f[$k] = $t($k);
     }
     // Labels that must never be blank, or a required box has no name on it.
@@ -188,7 +198,7 @@ function mbs_ef_sanitize_form($in, $old = array()) {
     $notify              = isset($in['notify_to']) ? sanitize_email(wp_unslash($in['notify_to'])) : $f['notify_to'];
     $f['notify_to']      = is_email($notify) ? $notify : '';
     // Tick-boxes: an unticked box is simply absent from the POST.
-    foreach (array('fullscreen','comments_on','photo_on') as $k) {
+    foreach (array('fullscreen','comments_on','q2_on','q3_on','photo_on') as $k) {
         $f[$k] = empty($in[$k]) ? 0 : 1;
     }
     // Whether an email goes out follows from how the link is delivered.
@@ -219,4 +229,16 @@ function mbs_ef_form_vars($f) {
 /** Fill {placeholders} in the email text. */
 function mbs_ef_fill($text, $vars) {
     return strtr((string) $text, $vars);
+}
+
+/**
+ * The optional questions of a form, in order: [field name, column, on?, question text, type].
+ * Question 1 is the original "comments" box (always a paragraph).
+ */
+function mbs_ef_questions($f) {
+    return array(
+        array('comments', 'comments', !empty($f['comments_on']), $f['comments_q'], 'para'),
+        array('answer2',  'answer2',  !empty($f['q2_on']),       $f['q2_q'],       $f['q2_type']),
+        array('answer3',  'answer3',  !empty($f['q3_on']),       $f['q3_q'],       $f['q3_type']),
+    );
 }

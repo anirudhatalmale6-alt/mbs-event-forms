@@ -1,5 +1,5 @@
 === MBS Event Forms ===
-Version: 1.1.1
+Version: 1.2.0
 Requires at least: 5.6
 Requires PHP: 7.2
 
@@ -7,7 +7,7 @@ Branded lead-capture landing pages for events.
 
 == What it does ==
 After an event you send guests one link. They fill in a short form — first name, last name,
-email, optional comments, and a photo authorization tick-box — and then see the photo gallery
+email, up to three optional questions, and a photo authorization tick-box — and then see the photo gallery
 on screen. The gallery link is emailed to them as well.
 
 Every form has its own heading, logo, colours, font and wording. Every submission is saved and
@@ -35,7 +35,8 @@ Event Forms > Duplicate the last form > change the name, heading, logo, colours,
 gallery link > tick "Create the page" > Save. Each form gets its own page and its own entries.
 
 == Entries ==
-Event Forms > Entries & CSV. The CSV has the date, names, email, comments, whether the guest
+Event Forms > Entries & CSV. The CSV has the date, names, email, one column per optional
+question (headed by the question itself), whether the guest
 authorized photos (Yes/No), whether the gallery email was sent, and the exact authorization
 wording that guest saw.
 
@@ -48,6 +49,9 @@ wording that guest saw.
 * Deleting a form keeps its page and its entries.
 
 == Changes ==
+1.2.0 — Up to 3 optional questions per form (comments + 2 more), each on/off, own wording,
+        one-line or paragraph box; each gets its own CSV column headed by the question.
+        Per-connection limit raised to 30 per 10 minutes (guests on venue wifi share one address).
 1.1.1 — Email-only mode: the (empty) gallery button no longer shows on the thank-you screen.
 1.1.0 — Choose per form how guests get the gallery link: on screen and by email, email only, or
         on screen only. In email-only mode the link is never shown or sent to the browser.

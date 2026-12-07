@@ -197,6 +197,14 @@ function mbs_ef_screen_edit() {
                 <?php $txt('lbl_email', 'Email label', 'First name, last name and email are always required.', 'lbl_email'); ?>
                 <tr><th>Comments</th><td><?php $tick('comments_on', 'Ask for comments (optional for the guest)'); ?></td></tr>
                 <?php $txt('comments_q', 'Comments question', 'The question above the comments box — change it for each event.', 'comments_q'); ?>
+                <?php foreach (array(2, 3) as $qn) : ?>
+                  <tr><th>Optional question <?php echo $qn; ?></th><td>
+                    <?php $tick('q' . $qn . '_on', 'Ask optional question ' . $qn); ?>
+                    <input type="text" class="large-text" id="ef_q<?php echo $qn; ?>_q" name="ef[q<?php echo $qn; ?>_q]" value="<?php echo esc_attr($f['q' . $qn . '_q']); ?>" data-pv="q<?php echo $qn; ?>_q" style="margin:2px 0 6px">
+                    <label style="margin-right:14px"><input type="radio" name="ef[q<?php echo $qn; ?>_type]" value="line"<?php checked($f['q' . $qn . '_type'], 'line'); ?>> One-line answer</label>
+                    <label><input type="radio" name="ef[q<?php echo $qn; ?>_type]" value="para"<?php checked($f['q' . $qn . '_type'], 'para'); ?>> Paragraph box</label>
+                  </td></tr>
+                <?php endforeach; ?>
                 <?php $txt('button', 'Button label', '', 'button'); ?>
               </table>
             </div>
@@ -273,6 +281,8 @@ function mbs_ef_screen_edit() {
         lbl_last:   function (v) { setLabel('[data-f=last] .mbs-ef-lab', v); },
         lbl_email:  function (v) { setLabel('[data-f=email] .mbs-ef-lab', v); },
         comments_q: function (v) { setLabel('[data-f=comments] .mbs-ef-lab', v); },
+        q2_q:       function (v) { setLabel('[data-f=answer2] .mbs-ef-lab', v); },
+        q3_q:       function (v) { setLabel('[data-f=answer3] .mbs-ef-lab', v); },
         button:     function (v) { q('.mbs-ef-form .mbs-ef-btn').textContent = v; },
         photo_title:function (v) { setText('.mbs-ef-photo-title', v); },
         photo_text: function (v) { setParas('.mbs-ef-photo-text', v); },
@@ -309,6 +319,8 @@ function mbs_ef_screen_edit() {
       }
       document.querySelectorAll('input[name="ef[deliver]"]').forEach(function (r) { r.addEventListener('change', applyDeliver); });
       toggle('ef_comments_on', '[data-f=comments]');
+      toggle('ef_q2_on', '[data-f=answer2]');
+      toggle('ef_q3_on', '[data-f=answer3]');
       toggle('ef_photo_on', '.mbs-ef-photo');
       // Colours.
       if ($ && $.fn.wpColorPicker) {
@@ -416,6 +428,7 @@ function mbs_ef_screen_entries() {
     $total = mbs_ef_count_entries($key);
     $rows  = mbs_ef_get_entries($key, $per, ($pg - 1) * $per);
     $pages = max(1, (int) ceil($total / $per));
+    $qcols = mbs_ef_question_columns($f, mbs_ef_get_entries($key));
     ?>
     <div class="wrap">
       <h1 class="wp-heading-inline">Entries — <?php echo esc_html($name); ?></h1>
@@ -427,14 +440,14 @@ function mbs_ef_screen_entries() {
         <p>No entries yet. They appear here as soon as guests fill in the form.</p>
       <?php else : ?>
       <table class="wp-list-table widefat fixed striped">
-        <thead><tr><th style="width:14%">Date</th><th style="width:16%">Name</th><th style="width:20%">Email</th><th>Comments</th><th style="width:10%">Photo OK</th><th style="width:8%">Emailed</th><th style="width:7%"></th></tr></thead>
+        <thead><tr><th style="width:13%">Date</th><th style="width:13%">Name</th><th style="width:17%">Email</th><?php foreach ($qcols as $qc) : ?><th><?php echo esc_html($qc[1]); ?></th><?php endforeach; ?><th style="width:8%">Photo OK</th><th style="width:7%">Emailed</th><th style="width:6%"></th></tr></thead>
         <tbody>
         <?php foreach ($rows as $r) : ?>
           <tr>
             <td><?php echo esc_html(mbs_ef_local_time($r['created_gmt'])); ?></td>
             <td><?php echo esc_html($r['first_name'] . ' ' . $r['last_name']); ?></td>
             <td><a href="mailto:<?php echo esc_attr($r['email']); ?>"><?php echo esc_html($r['email']); ?></a></td>
-            <td><?php echo esc_html($r['comments']); ?></td>
+            <?php foreach ($qcols as $qc) : ?><td><?php echo esc_html((string) $r[$qc[0]]); ?></td><?php endforeach; ?>
             <td><?php $a = mbs_ef_auth_label($r['photo_auth']); echo $a === 'Yes' ? '<strong style="color:#1a7f37">Yes</strong>' : ($a === 'No' ? '<strong style="color:#b32d2e">No</strong>' : '—'); ?></td>
             <td><?php echo $r['email_sent'] ? 'Yes' : 'No'; ?></td>
             <td><a style="color:#a00" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=mbs_ef_del_entry&form=' . $key . '&id=' . (int) $r['id']), 'mbs_ef_del_entry_' . (int) $r['id'])); ?>" onclick="return confirm('Delete this entry?');">Delete</a></td>
@@ -473,16 +486,36 @@ add_action('admin_post_mbs_ef_export', function () {
     header('Content-Disposition: attachment; filename="' . $file . '"');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");          // so Excel opens accented names correctly
-    fputcsv($out, array('Date', 'First name', 'Last name', 'Email', 'Comments', 'Photo authorization', 'Gallery link emailed', 'Authorization wording shown'));
+    $qcols = mbs_ef_question_columns(mbs_ef_get_form($key), $rows);
+    $head = array('Date', 'First name', 'Last name', 'Email');
+    foreach ($qcols as $qc) $head[] = $qc[1];                  // the question itself as the heading
+    fputcsv($out, array_map('mbs_ef_csv_safe', array_merge($head, array('Photo authorization', 'Gallery link emailed', 'Authorization wording shown'))));
     foreach (array_reverse($rows) as $r) {  // oldest first, the way a sign-up sheet reads
-        fputcsv($out, array_map('mbs_ef_csv_safe', array(
-            mbs_ef_local_time($r['created_gmt']),
-            $r['first_name'], $r['last_name'], $r['email'], (string) $r['comments'],
-            mbs_ef_auth_label($r['photo_auth']),
-            $r['email_sent'] ? 'Yes' : 'No',
-            (string) $r['photo_text'],
-        )));
+        $line = array(mbs_ef_local_time($r['created_gmt']), $r['first_name'], $r['last_name'], $r['email']);
+        foreach ($qcols as $qc) $line[] = (string) $r[$qc[0]];
+        $line[] = mbs_ef_auth_label($r['photo_auth']);
+        $line[] = $r['email_sent'] ? 'Yes' : 'No';
+        $line[] = (string) $r['photo_text'];
+        fputcsv($out, array_map('mbs_ef_csv_safe', $line));
     }
     fclose($out);
     exit;
 });
+
+/**
+ * Which question columns the entries list and CSV show, and their headings: a question that is
+ * switched on now, OR one that already has answers saved (switching a question off later must
+ * not hide what guests already wrote). Heading = the current question text.
+ */
+function mbs_ef_question_columns($f, $rows) {
+    $f = $f ? $f : mbs_ef_defaults();
+    $cols = array();
+    $n = 0;
+    foreach (mbs_ef_questions($f) as $q) {
+        $n++;
+        $has = false;
+        foreach ((array) $rows as $r) { if (isset($r[$q[1]]) && trim((string) $r[$q[1]]) !== '') { $has = true; break; } }
+        if ($q[2] || $has) $cols[] = array($q[1], trim($q[3]) !== '' ? $q[3] : ($n === 1 ? 'Comments' : 'Question ' . $n));
+    }
+    return $cols;
+}

@@ -148,10 +148,14 @@ function mbs_ef_process($p, $js) {
     if ($last === '')  return new WP_Error('last', 'Please enter your ' . strtolower($f['lbl_last']) . '.', 'last');
     if (!is_email($email)) return new WP_Error('email', 'Please enter a valid email address.', 'email');
 
-    $comments = '';
-    if (!empty($f['comments_on'])) {
-        $comments = mb_substr(trim(sanitize_textarea_field(isset($p['comments']) ? $p['comments'] : '')), 0, 2000);
+    // The optional questions — only those switched on are read; anything else posted is ignored.
+    $ans = array('comments' => '', 'answer2' => '', 'answer3' => '');
+    foreach (mbs_ef_questions($f) as $q) {
+        if (!$q[2]) continue;
+        $max = $q[4] === 'para' ? 2000 : 300;
+        $ans[$q[0]] = mb_substr(trim(sanitize_textarea_field(isset($p[$q[0]]) ? $p[$q[0]] : '')), 0, $max);
     }
+    $comments = $ans['comments'];
 
     $auth = null; $snapshot = null;
     if (!empty($f['photo_on'])) {
@@ -164,7 +168,8 @@ function mbs_ef_process($p, $js) {
 
     $id = mbs_ef_insert_entry(array(
         'form_key' => $key, 'first_name' => $first, 'last_name' => $last, 'email' => $email,
-        'comments' => $comments, 'photo_auth' => $auth, 'photo_text' => $snapshot,
+        'comments' => $comments, 'answer2' => $ans['answer2'], 'answer3' => $ans['answer3'],
+        'photo_auth' => $auth, 'photo_text' => $snapshot,
     ));
     if (!$id) return new WP_Error('save', 'Sorry, we could not save that. Please try again.', '');
 
@@ -172,17 +177,21 @@ function mbs_ef_process($p, $js) {
         mbs_ef_mark_emailed($id);
     }
     if (!empty($f['notify_to'])) {
-        mbs_ef_send_notify($f, $first, $last, $email, $comments, $auth);
+        mbs_ef_send_notify($f, $first, $last, $email, $ans, $auth);
     }
     return array('gallery' => $f['gallery_url'], 'mode' => $f['deliver']);
 }
 
-/** At most 8 submissions per visitor per 10 minutes. */
+/**
+ * At most 30 submissions per connection per 10 minutes.
+ * ⛔ Not lower: guests on the venue's wifi share ONE public address, and the hidden field + the
+ *    time check already stop bots. This only has to stop a script hammering the form.
+ */
 function mbs_ef_rate_ok() {
     $ip  = isset($_SERVER['REMOTE_ADDR']) ? (string) $_SERVER['REMOTE_ADDR'] : '';
     $k   = 'mbs_ef_rl_' . md5($ip . wp_salt('nonce'));
     $n   = (int) get_transient($k);
-    if ($n >= 8) return false;
+    if ($n >= 30) return false;
     set_transient($k, $n + 1, 10 * MINUTE_IN_SECONDS);
     return true;
 }
@@ -225,14 +234,16 @@ function mbs_ef_email_html($f, $first, $last) {
 }
 
 /** A one-line heads-up to the studio for every new entry, if an address is set. */
-function mbs_ef_send_notify($f, $first, $last, $email, $comments, $auth) {
+function mbs_ef_send_notify($f, $first, $last, $email, $ans, $auth) {
     $lines = array(
         'Form: ' . $f['name'],
         'Name: ' . $first . ' ' . $last,
         'Email: ' . $email,
     );
     if (!empty($f['photo_on'])) $lines[] = 'Photo authorization: ' . mbs_ef_auth_label($auth);
-    if ($comments !== '') $lines[] = 'Comments: ' . $comments;
+    foreach (mbs_ef_questions($f) as $q) {
+        if ($q[2] && $ans[$q[0]] !== '') $lines[] = $q[3] . ' ' . $ans[$q[0]];
+    }
     wp_mail($f['notify_to'], 'New sign-up: ' . $f['name'], implode("\n", $lines));
 }
 

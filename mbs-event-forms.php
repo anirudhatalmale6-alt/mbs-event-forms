@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MBS Event Forms
  * Description: Branded lead-capture landing pages for events. Guests fill in a short form after an event and get the photo gallery link on screen and by email. Every form has its own heading, logo, colours and wording; every submission is saved and exports to CSV.
- * Version:     1.1.1
+ * Version:     1.2.0
  * Author:      Manhattan Beach Studios
  * Requires PHP: 7.2
  * Requires at least: 5.6
@@ -11,10 +11,10 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('MBS_EF_VER', '1.1.1');
+define('MBS_EF_VER', '1.2.0');
 define('MBS_EF_DIR', plugin_dir_path(__FILE__));
 define('MBS_EF_URL', plugin_dir_url(__FILE__));
-define('MBS_EF_DB_VER', '1');
+define('MBS_EF_DB_VER', '2');   // 2 = answer2/answer3 columns
 
 require_once MBS_EF_DIR . 'includes/forms.php';
 require_once MBS_EF_DIR . 'includes/entries.php';
@@ -31,7 +31,9 @@ if (is_admin()) {
  *  missing table would silently lose every submission.
  * ---------------------------------------------------------------------- */
 register_activation_hook(__FILE__, 'mbs_ef_install');
-add_action('admin_init', function () {
+// ⛔ On `init`, not only admin_init: after an update the very next hit may be a GUEST submitting,
+//    and an insert into a column that does not exist yet would lose their entry.
+add_action('init', function () {
     if (get_option('mbs_ef_db_ver') !== MBS_EF_DB_VER) mbs_ef_install();
 });
 

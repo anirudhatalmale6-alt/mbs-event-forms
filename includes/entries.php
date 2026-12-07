@@ -28,12 +28,22 @@ function mbs_ef_create_table() {
         last_name varchar(100) NOT NULL DEFAULT '',
         email varchar(190) NOT NULL DEFAULT '',
         comments text NULL,
+        answer2 text NULL,
+        answer3 text NULL,
         photo_auth tinyint(1) NULL,
         photo_text text NULL,
         email_sent tinyint(1) NOT NULL DEFAULT 0,
         PRIMARY KEY  (id),
         KEY form_key (form_key)
     ) $charset;");
+    // dbDelta is fussy about adding columns to an existing table. Make sure, and add any that are
+    // still missing by hand — an upgrade must never leave the insert pointing at a missing column.
+    $have = $wpdb->get_col("SHOW COLUMNS FROM $t", 0);
+    if (is_array($have) && $have) {
+        foreach (array('answer2', 'answer3') as $col) {
+            if (!in_array($col, $have, true)) $wpdb->query("ALTER TABLE $t ADD COLUMN $col text NULL");
+        }
+    }
 }
 
 function mbs_ef_insert_entry($row) {
@@ -45,10 +55,20 @@ function mbs_ef_insert_entry($row) {
         'last_name'   => $row['last_name'],
         'email'       => $row['email'],
         'comments'    => $row['comments'],
+        'answer2'     => isset($row['answer2']) ? $row['answer2'] : '',
+        'answer3'     => isset($row['answer3']) ? $row['answer3'] : '',
         'photo_auth'  => $row['photo_auth'],
         'photo_text'  => $row['photo_text'],
         'email_sent'  => 0,
-    ), array('%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%d'));   // a NULL photo_auth is written as NULL by wpdb
+    ), array('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%d'));   // a NULL photo_auth is written as NULL by wpdb
+    if (!$ok && empty($row['_retry'])) {
+        // Belt and braces: if the table is missing or out of date, fix it and try once more
+        // rather than lose a guest's entry.
+        mbs_ef_create_table();
+        update_option('mbs_ef_db_ver', MBS_EF_DB_VER);
+        $row['_retry'] = 1;
+        return mbs_ef_insert_entry($row);
+    }
     return $ok ? (int) $wpdb->insert_id : 0;
 }
 

@@ -49,6 +49,15 @@ $paras = function ($text) {
             <textarea<?php echo $nm('comments'); ?> rows="3" maxlength="2000"></textarea></label>
         <?php endif; ?>
 
+        <?php foreach (array(2, 3) as $qn) : if (empty($f['q' . $qn . '_on']) && !$preview) continue; ?>
+          <label class="mbs-ef-field" data-f="answer<?php echo $qn; ?>"<?php echo empty($f['q' . $qn . '_on']) ? ' hidden' : ''; ?>><span class="mbs-ef-lab"><?php echo esc_html($f['q' . $qn . '_q']); ?> <i>(optional)</i></span>
+            <?php if ($f['q' . $qn . '_type'] === 'para') : ?>
+              <textarea<?php echo $nm('answer' . $qn); ?> rows="3" maxlength="2000"></textarea>
+            <?php else : ?>
+              <input type="text"<?php echo $nm('answer' . $qn); ?> maxlength="300">
+            <?php endif; ?></label>
+        <?php endforeach; ?>
+
         <?php if (!empty($f['photo_on'])) : ?>
           <div class="mbs-ef-photo">
             <div class="mbs-ef-photo-title"<?php echo $f['photo_title'] === '' ? ' hidden' : ''; ?>><?php echo esc_html($f['photo_title']); ?></div>
