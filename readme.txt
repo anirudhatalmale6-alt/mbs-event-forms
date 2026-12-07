@@ -1,5 +1,5 @@
 === MBS Event Forms ===
-Version: 1.1.0
+Version: 1.1.1
 Requires at least: 5.6
 Requires PHP: 7.2
 
@@ -48,6 +48,7 @@ wording that guest saw.
 * Deleting a form keeps its page and its entries.
 
 == Changes ==
+1.1.1 — Email-only mode: the (empty) gallery button no longer shows on the thank-you screen.
 1.1.0 — Choose per form how guests get the gallery link: on screen and by email, email only, or
         on screen only. In email-only mode the link is never shown or sent to the browser.
 1.0.0 — First release.

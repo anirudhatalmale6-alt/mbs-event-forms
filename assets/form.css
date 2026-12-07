@@ -36,6 +36,9 @@ html body .mbs-ef .mbs-ef-err{margin:0 0 12px;padding:10px 12px;border-radius:8p
 html body .mbs-ef .mbs-ef-hp{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
 html body .mbs-ef .mbs-ef-step-thanks{text-align:center}
 html body .mbs-ef .mbs-ef-step-thanks .mbs-ef-gallery{display:inline-block!important;width:auto!important;min-width:240px;margin-top:8px!important;padding:15px 28px!important}
-html body .mbs-ef [hidden]{display:none!important}
+/* Hidden means hidden. The button rules above set display with !important at higher
+   specificity, which beat a plain [hidden] and left an "invisible" gallery button on screen in
+   email-only mode. Every element we toggle is listed at matching specificity. */
+html body .mbs-ef [hidden],html body .mbs-ef .mbs-ef-btn[hidden],html body .mbs-ef .mbs-ef-step-thanks .mbs-ef-gallery[hidden],html body .mbs-ef .mbs-ef-field[hidden],html body .mbs-ef .mbs-ef-logo[hidden]{display:none!important}
 html body .mbs-ef.mbs-ef-preview .mbs-ef-step-thanks{margin-top:26px;padding-top:20px;border-top:2px dashed #d5dce5}
 html body .mbs-ef .mbs-ef-preview-tag{font:600 11px/1 -apple-system,Segoe UI,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a96a3;margin-bottom:12px}
