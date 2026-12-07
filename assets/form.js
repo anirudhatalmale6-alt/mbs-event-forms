@@ -50,7 +50,18 @@ form.addEventListener('submit', function (e) {
       if (!res || !res.ok) return showErr((res && res.error) || CFG.msg.fail, res && res.field);
       var thanks = root.querySelector('.mbs-ef-step-thanks');
       var gal = thanks.querySelector('.mbs-ef-gallery');
-      if (res.gallery) { gal.href = res.gallery; gal.hidden = false; } else { gal.hidden = true; }
+      var onScreen = thanks.querySelector('.mbs-ef-thanks-text');
+      var byEmail = thanks.querySelector('.mbs-ef-thanks-email');
+      if (res.mode === 'email') {
+        // "We've sent it to jane@…" — their own address back, so a typo is obvious. Text nodes
+        // only: the address is never parsed as HTML.
+        var walk = document.createTreeWalker(byEmail, NodeFilter.SHOW_TEXT, null, false), n;
+        while ((n = walk.nextNode())) n.nodeValue = n.nodeValue.split('{email}').join(email);
+        byEmail.hidden = false; if (onScreen) onScreen.hidden = true; gal.hidden = true;
+      } else {
+        byEmail.hidden = true;
+        if (res.gallery) { gal.href = res.gallery; gal.hidden = false; } else { gal.hidden = true; }
+      }
       root.querySelector('.mbs-ef-step-form').hidden = true;
       thanks.hidden = false;
       try { root.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) {}

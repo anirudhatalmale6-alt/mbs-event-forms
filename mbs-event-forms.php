@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MBS Event Forms
  * Description: Branded lead-capture landing pages for events. Guests fill in a short form after an event and get the photo gallery link on screen and by email. Every form has its own heading, logo, colours and wording; every submission is saved and exports to CSV.
- * Version:     1.0.0
+ * Version:     1.1.0
  * Author:      Manhattan Beach Studios
  * Requires PHP: 7.2
  * Requires at least: 5.6
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('MBS_EF_VER', '1.0.0');
+define('MBS_EF_VER', '1.1.0');
 define('MBS_EF_DIR', plugin_dir_path(__FILE__));
 define('MBS_EF_URL', plugin_dir_url(__FILE__));
 define('MBS_EF_DB_VER', '1');

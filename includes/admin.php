@@ -219,11 +219,20 @@ function mbs_ef_screen_edit() {
               <table class="form-table">
                 <tr><th><label for="ef_gallery_url">Gallery link</label></th><td><input type="url" class="large-text" id="ef_gallery_url" name="ef[gallery_url]" value="<?php echo esc_attr($f['gallery_url']); ?>" placeholder="https://…smugmug.com/…">
                   <p class="description">Only shown after the form is filled in — it is not visible in the page source.</p></td></tr>
+                <tr><th>Give guests the link</th><td>
+                  <?php foreach (array(
+                      'both'   => array('On screen and by email', 'A gallery button on the thank-you screen, and the link in an email. Quickest for guests.'),
+                      'email'  => array('By email only', 'The thank-you screen says “check your inbox”. A made-up email address gets nothing, so every entry is a real, working address.'),
+                      'screen' => array('On screen only', 'The gallery button on the thank-you screen. No email is sent.'),
+                  ) as $dk => $dv) : ?>
+                    <label style="display:block;margin:0 0 7px"><input type="radio" name="ef[deliver]" value="<?php echo esc_attr($dk); ?>"<?php checked($f['deliver'], $dk); ?>> <strong><?php echo esc_html($dv[0]); ?></strong><br><span class="description" style="margin-left:24px"><?php echo esc_html($dv[1]); ?></span></label>
+                  <?php endforeach; ?>
+                </td></tr>
                 <?php $txt('gallery_button', 'Gallery button label', '', 'gallery_button'); ?>
                 <?php $txt('thanks_heading', 'Thank-you heading', '', 'thanks_heading'); ?>
-                <?php $area('thanks_text', 'Thank-you message', '', 'thanks_text', 3); ?>
-                <tr><th>Email</th><td><?php $tick('email_on', 'Email the gallery link to the guest'); ?>
-                  <p class="description">Sent from your site through WP Mail SMTP, using this form's logo and colours.</p></td></tr>
+                <?php $area('thanks_text', 'Thank-you message (link on screen)', 'Shown above the gallery button.', 'thanks_text', 3); ?>
+                <?php $area('thanks_text_email', 'Thank-you message (email only)', 'Shown instead when the link goes by email only. <code>{email}</code> becomes the address they typed, so they can spot a typo.', 'thanks_text_email', 3); ?>
+                <tr><th>Email</th><td><p class="description" style="margin-top:0">Sent from your site through WP Mail SMTP, using this form's logo and colours — unless the link is set to “On screen only”.</p></td></tr>
                 <?php $txt('email_subject', 'Email subject'); ?>
                 <?php $area('email_body', 'Email message', '<span class="mbs-ef-ph">Placeholders: <code>{first_name}</code> <code>{last_name}</code> <code>{event}</code> <code>{gallery_link}</code> (becomes a button)</span>', '', 7); ?>
                 <tr><th><label for="ef_notify_to">Notify me</label></th><td><input type="email" class="regular-text" id="ef_notify_to" name="ef[notify_to]" value="<?php echo esc_attr($f['notify_to']); ?>" placeholder="you@example.com (optional)">
@@ -270,7 +279,8 @@ function mbs_ef_screen_edit() {
         photo_label:function (v) { var t = q('.mbs-ef-check span'); if (t) t.textContent = v; },
         gallery_button: function (v) { q('.mbs-ef-gallery').textContent = v; },
         thanks_heading: function (v) { setText('.mbs-ef-step-thanks .mbs-ef-heading', v); },
-        thanks_text:    function (v) { setParas('.mbs-ef-thanks-text', v); },
+        thanks_text:    function (v) { setParas('.mbs-ef-thanks-text', v); applyDeliver(); },
+        thanks_text_email: function (v) { setParas('.mbs-ef-thanks-email', v.split('{email}').join('jane@example.com')); applyDeliver(); },
         logo:       function (v) { var img = q('.mbs-ef-logo'); img.src = v; img.hidden = !v; },
         logo_width: function (v) { pv.style.setProperty('--ef-logo-w', v + 'px'); document.getElementById('ef_logo_width_v').textContent = v; },
         font:       function (v, el) { pv.style.setProperty('--ef-font', el.options[el.selectedIndex].getAttribute('data-stack')); }
@@ -288,6 +298,16 @@ function mbs_ef_screen_edit() {
         var apply = function () { var el = q(sel); if (el) el.hidden = !cb.checked; };
         cb.addEventListener('change', apply);
       }
+      // How the link is delivered decides which thank-you the preview shows.
+      function applyDeliver() {
+        var r = document.querySelector('input[name="ef[deliver]"]:checked'); if (!r) return;
+        var emailOnly = r.value === 'email';
+        var t = q('.mbs-ef-thanks-text'), e = q('.mbs-ef-thanks-email'), g = q('.mbs-ef-gallery');
+        if (t) t.hidden = emailOnly || !document.getElementById('ef_thanks_text').value.trim();
+        if (e) e.hidden = !emailOnly;
+        if (g) g.hidden = emailOnly;
+      }
+      document.querySelectorAll('input[name="ef[deliver]"]').forEach(function (r) { r.addEventListener('change', applyDeliver); });
       toggle('ef_comments_on', '[data-f=comments]');
       toggle('ef_photo_on', '.mbs-ef-photo');
       // Colours.

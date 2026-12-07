@@ -1,5 +1,5 @@
 === MBS Event Forms ===
-Version: 1.0.0
+Version: 1.1.0
 Requires at least: 5.6
 Requires PHP: 7.2
 
@@ -24,6 +24,12 @@ can be downloaded as a CSV.
 To update later: upload the new zip the same way and choose "Replace current with uploaded".
 Forms and entries are kept.
 
+== How guests get the gallery link (per form) ==
+* On screen and by email — quickest for guests.
+* By email only — the thank-you screen says "check your inbox" and shows the address they typed.
+  A made-up address gets nothing, so every entry is a real, working email.
+* On screen only — no email is sent.
+
 == Each event ==
 Event Forms > Duplicate the last form > change the name, heading, logo, colours, wording and
 gallery link > tick "Create the page" > Save. Each form gets its own page and its own entries.
@@ -40,3 +46,8 @@ wording that guest saw.
 * Event pages are kept out of the site menus and page lists, and are marked "noindex".
 * Spam protection is built in (hidden field, time check, per-visitor limit) — no captcha.
 * Deleting a form keeps its page and its entries.
+
+== Changes ==
+1.1.0 — Choose per form how guests get the gallery link: on screen and by email, email only, or
+        on screen only. In email-only mode the link is never shown or sent to the browser.
+1.0.0 — First release.

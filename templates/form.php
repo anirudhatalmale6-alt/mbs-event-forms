@@ -23,7 +23,7 @@ $paras = function ($text) {
   <div class="mbs-ef-card">
     <img class="mbs-ef-logo"<?php echo $f['logo'] !== '' ? ' src="' . esc_url($f['logo']) . '"' : ' hidden'; ?> alt="">
 
-    <div class="mbs-ef-step mbs-ef-step-form">
+    <div class="mbs-ef-step mbs-ef-step-form"<?php echo $sent ? ' hidden' : ''; ?>>
       <h1 class="mbs-ef-heading"<?php echo $f['heading'] === '' ? ' hidden' : ''; ?>><?php echo esc_html($f['heading']); ?></h1>
       <p class="mbs-ef-sub"<?php echo $f['subheading'] === '' ? ' hidden' : ''; ?>><?php echo esc_html($f['subheading']); ?></p>
       <div class="mbs-ef-intro"<?php echo trim($f['intro']) === '' ? ' hidden' : ''; ?>><?php echo $paras($f['intro']); // escaped inside ?></div>
@@ -62,11 +62,18 @@ $paras = function ($text) {
       </<?php echo $tag; ?>>
     </div>
 
-    <div class="mbs-ef-step mbs-ef-step-thanks"<?php echo $preview ? '' : ' hidden'; ?>>
+    <?php $emailOnly = ($f['deliver'] === 'email'); ?>
+    <div class="mbs-ef-step mbs-ef-step-thanks"<?php echo ($preview || $sent) ? '' : ' hidden'; ?>>
       <?php if ($preview) : ?><div class="mbs-ef-preview-tag">After they submit:</div><?php endif; ?>
       <h2 class="mbs-ef-heading"><?php echo esc_html($f['thanks_heading']); ?></h2>
-      <div class="mbs-ef-sub mbs-ef-thanks-text"<?php echo trim($f['thanks_text']) === '' ? ' hidden' : ''; ?>><?php echo $paras($f['thanks_text']); // escaped inside ?></div>
-      <a class="mbs-ef-btn mbs-ef-gallery" href="#" target="_blank" rel="noopener"><?php echo esc_html($f['gallery_button']); ?></a>
+      <div class="mbs-ef-sub mbs-ef-thanks-text"<?php echo ($emailOnly || trim($f['thanks_text']) === '') ? ' hidden' : ''; ?>><?php echo $paras($f['thanks_text']); // escaped inside ?></div>
+      <div class="mbs-ef-sub mbs-ef-thanks-email"<?php echo $emailOnly ? '' : ' hidden'; ?>><?php
+        // {email} is filled in by the browser with the address just typed (shown so a typo can be
+        // spotted). Without JavaScript, or in the preview, it reads "your email address".
+        $te = $paras($f['thanks_text_email']);
+        echo ($sent || $preview) ? str_replace('{email}', $preview ? 'jane@example.com' : 'your email address', $te) : $te; // escaped inside
+      ?></div>
+      <a class="mbs-ef-btn mbs-ef-gallery" href="#" target="_blank" rel="noopener"<?php echo ($emailOnly || $sent) ? ' hidden' : ''; ?>><?php echo esc_html($f['gallery_button']); ?></a>
     </div>
   </div>
 </div>

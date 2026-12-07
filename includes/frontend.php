@@ -18,14 +18,16 @@ function mbs_ef_shortcode($atts) {
             ? '<p style="padding:12px;border:1px dashed #c00">MBS Event Forms: no form called “' . esc_html($key) . '”. Check the shortcode, or create the form under Event Forms.</p>'
             : '';
     }
-    return mbs_ef_render($key, $f, false);
+    // Back from a no-JavaScript, email-only submission: show the "check your inbox" screen.
+    $sent = isset($_GET['mbs_ef_sent']) && sanitize_key(wp_unslash($_GET['mbs_ef_sent'])) === $key;
+    return mbs_ef_render($key, $f, false, $sent);
 }
 
 /**
  * The form markup. Also used by the admin for its live preview ($preview = true: no script,
  * no submit, the thank-you panel shown underneath so both states can be styled).
  */
-function mbs_ef_render($key, $f, $preview) {
+function mbs_ef_render($key, $f, $preview, $sent = false) {
     $id    = 'mbs-ef-' . preg_replace('/[^a-z0-9_-]/', '', $key);
     $style = mbs_ef_form_vars($f);
     ob_start();
@@ -100,13 +102,19 @@ function mbs_ef_handle_submit() {
     if (is_wp_error($r)) {
         wp_send_json(array('ok' => false, 'error' => $r->get_error_message(), 'field' => $r->get_error_data()), 200);
     }
-    wp_send_json(array('ok' => true, 'gallery' => $r['gallery']));
+    // ⛔ In email-only mode the link is NOT in the reply — that would hand it to anyone who
+    //    typed a made-up address and opened the browser's network panel.
+    wp_send_json(array('ok' => true, 'mode' => $r['mode'], 'gallery' => $r['mode'] === 'email' ? '' : $r['gallery']));
 }
 
 function mbs_ef_handle_submit_nojs() {
     $r = mbs_ef_process(wp_unslash($_POST), false);
+    $back = wp_get_referer() ? wp_get_referer() : home_url('/');
+    if (!is_wp_error($r) && $r['mode'] === 'email') {
+        wp_safe_redirect(add_query_arg('mbs_ef_sent', sanitize_key(wp_unslash($_POST['form'])), remove_query_arg('mbs_ef_sent', $back)));
+        exit;
+    }
     if (is_wp_error($r) || empty($r['gallery'])) {
-        $back = wp_get_referer() ? wp_get_referer() : home_url('/');
         wp_safe_redirect($back);
         exit;
     }
@@ -127,7 +135,7 @@ function mbs_ef_process($p, $js) {
     // would just teach it.
     $bot = !empty($p['website']);
     if ($js && (int) (isset($p['t']) ? $p['t'] : 0) < 2500) $bot = true;
-    if ($bot) return array('gallery' => '');
+    if ($bot) return array('gallery' => '', 'mode' => $f['deliver']);
 
     if (!mbs_ef_rate_ok()) {
         return new WP_Error('rate', 'Too many submissions from this connection. Please wait a few minutes and try again.', '');
@@ -166,7 +174,7 @@ function mbs_ef_process($p, $js) {
     if (!empty($f['notify_to'])) {
         mbs_ef_send_notify($f, $first, $last, $email, $comments, $auth);
     }
-    return array('gallery' => $f['gallery_url']);
+    return array('gallery' => $f['gallery_url'], 'mode' => $f['deliver']);
 }
 
 /** At most 8 submissions per visitor per 10 minutes. */

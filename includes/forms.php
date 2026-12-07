@@ -66,6 +66,12 @@ function mbs_ef_defaults() {
         'gallery_button'  => 'View the photo gallery',
         'thanks_heading'  => 'Thank you!',
         'thanks_text'     => 'Your photos are ready. We have also emailed you the link so you can come back to it any time.',
+        // How the gallery link reaches the guest:
+        //   both   = button on the thank-you screen AND the email
+        //   email  = ONLY by email — a made-up address gets nothing, so every entry is a real inbox
+        //   screen = only the on-screen button, no email
+        'deliver'         => 'both',
+        'thanks_text_email' => "Check your inbox — we've sent the photo gallery link to {email}.\n\nIf it isn't there in a few minutes, please look in your spam or promotions folder.",
 
         'email_on'        => 1,
         'email_subject'   => 'Your photos from {event}',
@@ -114,7 +120,10 @@ function mbs_ef_get_forms() {
     if (!is_array($raw)) return array();
     $out = array();
     foreach ($raw as $k => $f) {
-        if (is_array($f)) $out[$k] = array_merge(mbs_ef_defaults(), $f);
+        if (!is_array($f)) continue;
+        // Forms saved before "deliver" existed: an email switched off meant on-screen only.
+        if (!isset($f['deliver'])) $f['deliver'] = (isset($f['email_on']) && !$f['email_on']) ? 'screen' : 'both';
+        $out[$k] = array_merge(mbs_ef_defaults(), $f);
     }
     return $out;
 }
@@ -170,15 +179,20 @@ function mbs_ef_sanitize_form($in, $old = array()) {
     }
     $f['photo_text']     = $ta('photo_text');
     $f['thanks_text']    = $ta('thanks_text');
+    $f['thanks_text_email'] = $ta('thanks_text_email');
+    $dv                  = isset($in['deliver']) ? sanitize_key($in['deliver']) : $f['deliver'];
+    $f['deliver']        = in_array($dv, array('both', 'email', 'screen'), true) ? $dv : 'both';
     $f['email_body']     = $ta('email_body');
     $f['gallery_url']    = isset($in['gallery_url']) ? esc_url_raw(wp_unslash($in['gallery_url'])) : $f['gallery_url'];
     $f['photo_mode']     = (isset($in['photo_mode']) && $in['photo_mode'] === 'optout') ? 'optout' : 'optin';
     $notify              = isset($in['notify_to']) ? sanitize_email(wp_unslash($in['notify_to'])) : $f['notify_to'];
     $f['notify_to']      = is_email($notify) ? $notify : '';
     // Tick-boxes: an unticked box is simply absent from the POST.
-    foreach (array('fullscreen','comments_on','photo_on','email_on') as $k) {
+    foreach (array('fullscreen','comments_on','photo_on') as $k) {
         $f[$k] = empty($in[$k]) ? 0 : 1;
     }
+    // Whether an email goes out follows from how the link is delivered.
+    $f['email_on'] = $f['deliver'] === 'screen' ? 0 : 1;
     return $f;
 }
 
