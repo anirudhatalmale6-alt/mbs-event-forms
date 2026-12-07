@@ -1,0 +1,41 @@
+/* MBS Event Forms — every rule is scoped under `html body .mbs-ef` and the colour/size rules
+   carry !important, because the site theme (Bridge/Qode) styles headings, inputs and buttons
+   globally — with !important of its own on small screens — and has overridden plugin colours
+   on this site before. The extra `html body` makes ours the more specific rule. */
+html body .mbs-ef{--ef-page:#eef2f7;--ef-card:#fff;--ef-head:#16365c;--ef-sub:#4a6a8a;--ef-text:#26323d;--ef-accent:#1f5f9e;--ef-btn:#1f5f9e;--ef-btn-text:#fff;--ef-link:#1f5f9e;--ef-logo-w:220px;
+  box-sizing:border-box;width:100%;padding:28px 14px 40px;background:var(--ef-page)!important;font-family:var(--ef-font)!important;color:var(--ef-text)!important;line-height:1.5;text-align:left}
+html body .mbs-ef *,html body .mbs-ef *::before,html body .mbs-ef *::after{box-sizing:border-box}
+html body .mbs-ef .mbs-ef-card{max-width:620px;margin:0 auto;background:var(--ef-card)!important;border-radius:16px;padding:32px 30px 30px;box-shadow:0 10px 34px rgba(16,30,54,.10)}
+html body .mbs-ef .mbs-ef-logo{display:block;max-width:min(var(--ef-logo-w),100%);height:auto;margin:0 auto 22px;border:0;box-shadow:none}
+html body .mbs-ef h1.mbs-ef-heading,html body .mbs-ef h2.mbs-ef-heading{font-family:var(--ef-font)!important;color:var(--ef-head)!important;font-size:clamp(24px,5vw,32px)!important;line-height:1.2!important;font-weight:700!important;text-align:center!important;margin:0 0 10px!important;padding:0!important;letter-spacing:0!important;text-transform:none!important;background:none!important}
+html body .mbs-ef .mbs-ef-sub,html body .mbs-ef .mbs-ef-sub p{color:var(--ef-sub)!important;font-size:17px!important;text-align:center!important;margin:0 0 18px!important;font-family:var(--ef-font)!important}
+html body .mbs-ef .mbs-ef-intro p,html body .mbs-ef .mbs-ef-photo-text p{color:var(--ef-text)!important;font-size:15px!important;margin:0 0 10px!important;font-family:var(--ef-font)!important}
+html body .mbs-ef a{color:var(--ef-link)!important}
+html body .mbs-ef .mbs-ef-form{margin:18px 0 0;padding:0}
+html body .mbs-ef .mbs-ef-row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){html body .mbs-ef .mbs-ef-row2{grid-template-columns:1fr;gap:0}html body .mbs-ef .mbs-ef-card{padding:24px 18px 22px;border-radius:12px}html body .mbs-ef{padding:14px 10px 28px}}
+html body .mbs-ef .mbs-ef-field{display:block!important;margin:0 0 14px!important;padding:0!important;font-weight:400!important;color:var(--ef-text)!important}
+html body .mbs-ef .mbs-ef-lab{display:block;font-size:14px!important;font-weight:600!important;color:var(--ef-text)!important;margin:0 0 5px!important;font-family:var(--ef-font)!important;text-transform:none!important;letter-spacing:0!important}
+html body .mbs-ef .mbs-ef-lab b{color:#c0392b;font-weight:700}
+html body .mbs-ef .mbs-ef-lab i{font-style:normal;font-weight:400;opacity:.7}
+html body .mbs-ef input[type=text],html body .mbs-ef input[type=email],html body .mbs-ef textarea{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:12px 13px!important;font-size:16px!important;line-height:1.35!important;color:#1d2530!important;background:#fff!important;border:1.5px solid #cfd7e1!important;border-radius:9px!important;box-shadow:none!important;font-family:var(--ef-font)!important;height:auto!important;outline:none}
+html body .mbs-ef textarea{min-height:88px;resize:vertical}
+html body .mbs-ef input:focus,html body .mbs-ef textarea:focus{border-color:var(--ef-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ef-accent) 22%,transparent)!important}
+html body .mbs-ef .mbs-ef-field.bad input,html body .mbs-ef .mbs-ef-field.bad textarea{border-color:#c0392b!important}
+html body .mbs-ef .mbs-ef-photo{margin:6px 0 16px;padding:16px 16px 12px;border:1.5px solid #dfe5ec;border-radius:11px;background:rgba(0,0,0,.015)}
+html body .mbs-ef .mbs-ef-photo-title{font-weight:700;font-size:15px;color:var(--ef-head)!important;margin:0 0 8px}
+html body .mbs-ef .mbs-ef-photo-text{max-height:220px;overflow:auto;margin:0 0 10px;padding-right:4px}
+html body .mbs-ef .mbs-ef-photo-text p{font-size:14px!important}
+html body .mbs-ef .mbs-ef-check{display:flex!important;gap:10px;align-items:flex-start;cursor:pointer;font-size:14.5px!important;font-weight:600!important;color:var(--ef-text)!important;margin:0!important;padding:0!important;line-height:1.45}
+html body .mbs-ef .mbs-ef-check input{flex:none;width:20px!important;height:20px!important;margin:2px 0 0!important;accent-color:var(--ef-accent);cursor:pointer}
+html body .mbs-ef .mbs-ef-btn{display:block!important;width:100%!important;margin:6px 0 0!important;padding:15px 18px!important;font-size:17px!important;font-weight:700!important;font-family:var(--ef-font)!important;line-height:1.2!important;text-align:center!important;text-decoration:none!important;text-transform:none!important;letter-spacing:0!important;color:var(--ef-btn-text)!important;background:var(--ef-btn)!important;border:0!important;border-radius:10px!important;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)!important;transition:filter .15s,transform .05s;height:auto!important}
+html body .mbs-ef .mbs-ef-btn:hover{filter:brightness(1.08)}
+html body .mbs-ef .mbs-ef-btn:active{transform:translateY(1px)}
+html body .mbs-ef .mbs-ef-btn[disabled]{opacity:.65;cursor:default}
+html body .mbs-ef .mbs-ef-err{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:#fdecea;color:#8e1f14!important;font-size:14.5px;font-weight:600}
+html body .mbs-ef .mbs-ef-hp{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+html body .mbs-ef .mbs-ef-step-thanks{text-align:center}
+html body .mbs-ef .mbs-ef-step-thanks .mbs-ef-gallery{display:inline-block!important;width:auto!important;min-width:240px;margin-top:8px!important;padding:15px 28px!important}
+html body .mbs-ef [hidden]{display:none!important}
+html body .mbs-ef.mbs-ef-preview .mbs-ef-step-thanks{margin-top:26px;padding-top:20px;border-top:2px dashed #d5dce5}
+html body .mbs-ef .mbs-ef-preview-tag{font:600 11px/1 -apple-system,Segoe UI,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a96a3;margin-bottom:12px}

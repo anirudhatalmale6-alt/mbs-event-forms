@@ -1,0 +1,42 @@
+=== MBS Event Forms ===
+Version: 1.0.0
+Requires at least: 5.6
+Requires PHP: 7.2
+
+Branded lead-capture landing pages for events.
+
+== What it does ==
+After an event you send guests one link. They fill in a short form — first name, last name,
+email, optional comments, and a photo authorization tick-box — and then see the photo gallery
+on screen. The gallery link is emailed to them as well.
+
+Every form has its own heading, logo, colours, font and wording. Every submission is saved and
+can be downloaded as a CSV.
+
+== Installing ==
+1. WordPress admin > Plugins > Add New > Upload Plugin > choose mbs-event-forms.zip > Install > Activate.
+2. A new "Event Forms" item appears in the admin menu, with the Green Hills / Harvest Festival
+   form already set up.
+3. Open it, check the wording and colours, tick "Create the page for this form", Save.
+4. The saved message shows the page link — that is the link you send to guests.
+5. Clear the site cache (SiteGround / WP Rocket) after changing a form so guests see the change.
+
+To update later: upload the new zip the same way and choose "Replace current with uploaded".
+Forms and entries are kept.
+
+== Each event ==
+Event Forms > Duplicate the last form > change the name, heading, logo, colours, wording and
+gallery link > tick "Create the page" > Save. Each form gets its own page and its own entries.
+
+== Entries ==
+Event Forms > Entries & CSV. The CSV has the date, names, email, comments, whether the guest
+authorized photos (Yes/No), whether the gallery email was sent, and the exact authorization
+wording that guest saw.
+
+== Notes ==
+* Emails go out through the site's normal mail setup (WP Mail SMTP).
+* "Full-screen landing page" hides the website header, menu and footer so a client's guests see
+  only that client's branded form. Untick it to show the form inside a normal site page.
+* Event pages are kept out of the site menus and page lists, and are marked "noindex".
+* Spam protection is built in (hidden field, time check, per-visitor limit) — no captcha.
+* Deleting a form keeps its page and its entries.
